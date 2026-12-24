@@ -17,6 +17,76 @@
         --a2: #c01e5a;
         --surface: rgba(255, 255, 255, 0.78);
         --surface-border: rgba(214, 51, 132, 0.2);
+        --surface-active: rgba(255, 255, 255, 0.98);
+        --accent: #b32568;
+        --accent-2: #8a2450;
+        --accent-3: #cf7ba2;
+        --accent-rgb: 214, 51, 132;
+        --veil-rgb: 252, 243, 246;
+        --glow-rgb: 240, 96, 159;
+        --shadow-rgb: 168, 27, 79;
+        --track-ink: #6b3a50;
+        --panel-bg: #fff9fb;
+        --backdrop-rgb: 74, 21, 38;
+        --tab-bg: rgba(255, 255, 255, 0.7);
+        --slider-a: #f48fb8;
+        --slider-b: #c01e5a;
+        --disc-a: #f7dde8;
+        --disc-b: #fcebf2;
+    }
+    body[data-skin="konjo"] {
+        --bg: #0e1a2f;
+        --ink: #e8eefb;
+        --ink2: #93a6c8;
+        --rose: #6ea8ff;
+        --rose-deep: #a8c8ff;
+        --a1: #5d8ff0;
+        --a2: #26499e;
+        --surface: rgba(230, 238, 255, 0.11);
+        --surface-border: rgba(140, 175, 255, 0.25);
+        --surface-active: rgba(230, 238, 255, 0.22);
+        --accent: #9cc0ff;
+        --accent-2: #b9d1ff;
+        --accent-3: #6f8fc4;
+        --accent-rgb: 110, 160, 255;
+        --veil-rgb: 14, 26, 47;
+        --glow-rgb: 93, 143, 240;
+        --shadow-rgb: 0, 0, 0;
+        --track-ink: #c5d3ec;
+        --panel-bg: #142139;
+        --backdrop-rgb: 4, 10, 22;
+        --tab-bg: rgba(255, 255, 255, 0.1);
+        --slider-a: #7fb0ff;
+        --slider-b: #3f6fd8;
+        --disc-a: #233a63;
+        --disc-b: #1b2d4f;
+    }
+    body[data-skin="paper"] {
+        --bg: #f5efe2;
+        --ink: #3a3226;
+        --ink2: #8d8168;
+        --rose: #b08048;
+        --rose-deep: #7a5a32;
+        --a1: #c9a46b;
+        --a2: #8c6a3c;
+        --surface: rgba(255, 252, 244, 0.85);
+        --surface-border: rgba(140, 106, 60, 0.25);
+        --surface-active: rgba(255, 252, 244, 0.98);
+        --accent: #7a5a32;
+        --accent-2: #6b5230;
+        --accent-3: #b39a72;
+        --accent-rgb: 140, 106, 60;
+        --veil-rgb: 247, 241, 229;
+        --glow-rgb: 201, 164, 107;
+        --shadow-rgb: 120, 90, 50;
+        --track-ink: #5a4a34;
+        --panel-bg: #fcf8ef;
+        --backdrop-rgb: 58, 50, 38;
+        --tab-bg: rgba(255, 252, 244, 0.8);
+        --slider-a: #d3b281;
+        --slider-b: #96733f;
+        --disc-a: #ece3d1;
+        --disc-b: #f5eee0;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; }
@@ -51,10 +121,10 @@
         z-index: 0;
         pointer-events: none;
         background: radial-gradient(72% 60% at 50% 44%,
-            rgba(252, 243, 246, 0.95) 0%,
-            rgba(252, 243, 246, 0.88) 42%,
-            rgba(252, 243, 246, 0.48) 76%,
-            rgba(252, 243, 246, 0.24) 100%);
+            rgba(var(--veil-rgb), 0.95) 0%,
+            rgba(var(--veil-rgb), 0.88) 42%,
+            rgba(var(--veil-rgb), 0.48) 76%,
+            rgba(var(--veil-rgb), 0.24) 100%);
     }
 
     .app {
@@ -76,7 +146,7 @@
         width: 34px; height: 34px; border-radius: 10px;
         background: linear-gradient(135deg, var(--a1), var(--a2));
         display: grid; place-items: center; color: #fff;
-        box-shadow: 0 6px 16px rgba(214, 51, 132, 0.3);
+        box-shadow: 0 6px 16px rgba(var(--accent-rgb), 0.3);
     }
     .brand-logo svg { width: 18px; height: 18px; }
     .brand-title { font-size: 15px; font-weight: 600; letter-spacing: 0.02em; color: var(--ink); }
@@ -84,11 +154,11 @@
     .icon-pill {
         display: inline-flex; align-items: center; gap: 6px;
         background: var(--surface); border: 1px solid var(--surface-border);
-        color: #8a2450; font-size: 13px; padding: 8px 12px; border-radius: 999px;
+        color: var(--accent-2); font-size: 13px; padding: 8px 12px; border-radius: 999px;
         cursor: pointer; font-family: inherit;
     }
     .icon-pill svg { width: 15px; height: 15px; }
-    .icon-pill:active { background: rgba(255, 255, 255, 0.95); }
+    .icon-pill:active { background: var(--surface-active); }
 
     /* ---------- Stage ---------- */
     .stage {
@@ -104,12 +174,13 @@
     /* ---------- Kana page ---------- */
     .page-view {
         display: none;
+        position: relative;
         width: fit-content;
         max-width: min(calc(100vw - 10px), 460px);
         border-radius: 16px;
         overflow: hidden;
         background: #fff;
-        box-shadow: 0 14px 32px rgba(168, 27, 79, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.7);
+        box-shadow: 0 14px 32px rgba(var(--shadow-rgb), 0.18), 0 0 0 1px rgba(255, 255, 255, 0.7);
     }
     .page-view img {
         display: block;
@@ -120,6 +191,25 @@
         margin: 0 auto;
     }
     .page-mode .page-view { display: block; }
+    .pdf-badge {
+        position: absolute;
+        left: 100%;
+        top: -4px;
+        margin-left: 1px;
+        display: none;
+        font-size: 8px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        line-height: 1;
+        padding: 2px 3px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--a1), var(--a2));
+        color: #fff;
+        box-shadow: 0 2px 6px rgba(var(--shadow-rgb), 0.25);
+        pointer-events: none;
+        white-space: nowrap;
+    }
+    .page-mode .pdf-badge { display: block; }
     .page-mode .disc-wrap { display: none; }
     .page-mode .stage { gap: clamp(10px, 1.8vh, 16px); }
     .title-row {
@@ -128,9 +218,18 @@
         grid-template-columns: 1fr auto 1fr;
         align-items: center;
     }
+    .title-right {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        min-width: 0;
+    }
     .kana-tabs {
         display: none;
         justify-self: end;
+        margin-left: auto;
         gap: 2px;
         padding: 3px;
         border-radius: 999px;
@@ -139,13 +238,98 @@
         flex: none;
     }
     .page-mode .kana-tabs { display: flex; }
+    .title-left {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        justify-self: stretch;
+        min-width: 0;
+    }
+    .page-mode .title-left { justify-content: space-between; }
+    .skin-btn {
+        display: none;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: 1px solid var(--surface-border);
+        background: var(--surface);
+        color: var(--accent);
+        place-items: center;
+        cursor: pointer;
+        flex: none;
+    }
+    .page-mode .skin-btn { display: grid; }
+    .skin-btn svg { width: 14px; height: 14px; }
+    .skin-pop {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: none;
+    }
+    .skin-pop.open { display: block; }
+    .skin-pop-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(var(--backdrop-rgb), 0.35);
+    }
+    .skin-card {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: min(78vw, 250px);
+        background: var(--panel-bg);
+        border-radius: 16px;
+        padding: 14px;
+        box-shadow: 0 18px 44px rgba(var(--shadow-rgb), 0.3);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .skin-card-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink);
+        text-align: center;
+        margin-bottom: 2px;
+    }
+    .skin-opt {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--surface-border);
+        background: transparent;
+        color: var(--ink);
+        font-size: 14px;
+        font-family: inherit;
+        cursor: pointer;
+        text-align: left;
+    }
+    .skin-opt.active {
+        border-color: transparent;
+        background: linear-gradient(135deg, var(--a1), var(--a2));
+        color: #fff;
+    }
+    .skin-dot {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        flex: none;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    }
+    .skin-dot.sakura { background: linear-gradient(135deg, #f0609f, #c01e5a); }
+    .skin-dot.konjo { background: linear-gradient(135deg, #5d8ff0, #1b3a6b); }
+    .skin-dot.paper { background: linear-gradient(135deg, #eadfc6, #8c6a3c); }
     .kana-tab {
         border: none;
         background: transparent;
-        color: #b32568;
+        color: var(--accent);
         font-size: 13px;
         font-family: inherit;
-        padding: 5px 12px;
+        padding: 5px 9px;
         border-radius: 999px;
         cursor: pointer;
         white-space: nowrap;
@@ -161,7 +345,7 @@
         position: absolute;
         width: 118%; height: 118%;
         border-radius: 50%;
-        background: radial-gradient(circle, rgba(240, 96, 159, 0.5), rgba(214, 51, 132, 0.28) 55%, transparent 72%);
+        background: radial-gradient(circle, rgba(var(--glow-rgb), 0.5), rgba(var(--accent-rgb), 0.28) 55%, transparent 72%);
         filter: blur(22px);
         opacity: 0.45;
         transition: opacity 0.4s;
@@ -176,8 +360,8 @@
         position: relative;
         background:
             radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.75), transparent 48%),
-            repeating-radial-gradient(circle at 50% 50%, #f7dde8 0 2px, #fcebf2 2px 4px);
-        box-shadow: 0 14px 32px rgba(168, 27, 79, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.7), inset 0 0 24px rgba(214, 51, 132, 0.12);
+            repeating-radial-gradient(circle at 50% 50%, var(--disc-a) 0 2px, var(--disc-b) 2px 4px);
+        box-shadow: 0 14px 32px rgba(var(--shadow-rgb), 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.7), inset 0 0 24px rgba(var(--accent-rgb), 0.12);
         display: grid;
         place-items: center;
         animation: spin 7s linear infinite;
@@ -190,7 +374,7 @@
         position: absolute;
         inset: 0;
         border-radius: 50%;
-        background: conic-gradient(from 120deg, transparent 0 60deg, rgba(214, 51, 132, 0.07) 90deg, transparent 130deg 300deg, rgba(214, 51, 132, 0.05) 330deg);
+        background: conic-gradient(from 120deg, transparent 0 60deg, rgba(var(--accent-rgb), 0.07) 90deg, transparent 130deg 300deg, rgba(var(--accent-rgb), 0.05) 330deg);
         pointer-events: none;
     }
     .disc-label {
@@ -210,14 +394,13 @@
     .part-chip {
         font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
         padding: 4px 10px; border-radius: 999px;
-        background: rgba(214, 51, 132, 0.12);
-        color: #b32568;
-        border: 1px solid rgba(214, 51, 132, 0.28);
-        justify-self: end;
+        background: rgba(var(--accent-rgb), 0.12);
+        color: var(--accent);
+        border: 1px solid rgba(var(--accent-rgb), 0.28);
         margin-right: 8px;
         white-space: nowrap;
     }
-    h1 { font-size: clamp(22px, 6vw, 26px); font-weight: 700; letter-spacing: 0.01em; color: var(--ink); }
+    h1 { position: relative; font-size: clamp(22px, 6vw, 26px); font-weight: 700; letter-spacing: 0.01em; color: var(--ink); }
 
     /* ---------- Progress ---------- */
     .progress { width: 100%; }
@@ -234,7 +417,7 @@
     #seek::-webkit-slider-runnable-track {
         height: 6px;
         border-radius: 999px;
-        background: linear-gradient(90deg, #f48fb8, #c01e5a var(--p, 0%), rgba(214, 51, 132, 0.16) var(--p, 0%));
+        background: linear-gradient(90deg, var(--slider-a), var(--slider-b) var(--p, 0%), rgba(var(--accent-rgb), 0.16) var(--p, 0%));
     }
     #seek::-webkit-slider-thumb {
         -webkit-appearance: none;
@@ -243,19 +426,19 @@
         margin-top: -5px;
         border-radius: 50%;
         background: #fff;
-        box-shadow: 0 2px 10px rgba(214, 51, 132, 0.55), 0 0 0 4px rgba(214, 51, 132, 0.15);
+        box-shadow: 0 2px 10px rgba(var(--accent-rgb), 0.55), 0 0 0 4px rgba(var(--accent-rgb), 0.15);
     }
     #seek::-moz-range-track {
         height: 6px;
         border-radius: 999px;
-        background: linear-gradient(90deg, #f48fb8, #c01e5a var(--p, 0%), rgba(214, 51, 132, 0.16) var(--p, 0%));
+        background: linear-gradient(90deg, var(--slider-a), var(--slider-b) var(--p, 0%), rgba(var(--accent-rgb), 0.16) var(--p, 0%));
     }
     #seek::-moz-range-thumb {
         width: 16px; height: 16px;
         border: none;
         border-radius: 50%;
         background: #fff;
-        box-shadow: 0 2px 10px rgba(214, 51, 132, 0.55), 0 0 0 4px rgba(214, 51, 132, 0.15);
+        box-shadow: 0 2px 10px rgba(var(--accent-rgb), 0.55), 0 0 0 4px rgba(var(--accent-rgb), 0.15);
     }
     .times {
         display: flex;
@@ -279,23 +462,23 @@
         border-radius: 50%;
         border: 1px solid var(--surface-border);
         background: var(--surface);
-        color: #b32568;
+        color: var(--accent);
         display: grid;
         place-items: center;
         cursor: pointer;
         transition: transform 0.15s, background 0.2s;
         flex: none;
     }
-    .ctrl:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.98); }
+    .ctrl:active { transform: scale(0.92); background: var(--surface-active); }
     .ctrl svg { width: 22px; height: 22px; }
-    .ctrl.small { width: 42px; height: 42px; color: #cf7ba2; }
+    .ctrl.small { width: 42px; height: 42px; color: var(--accent-3); }
     .ctrl.small svg { width: 22px; height: 22px; }
     .ctrl.play {
         width: 68px; height: 68px;
         border: none;
         background: linear-gradient(135deg, var(--a1), var(--a2));
         color: #fff;
-        box-shadow: 0 10px 24px rgba(192, 30, 90, 0.38);
+        box-shadow: 0 10px 24px rgba(var(--accent-rgb), 0.38);
     }
     .ctrl.play svg { width: 28px; height: 28px; }
 
@@ -306,7 +489,7 @@
         gap: 5px;
         background: var(--surface);
         border: 1px solid var(--surface-border);
-        color: #8a2450;
+        color: var(--accent-2);
         font-size: 12.5px;
         font-family: inherit;
         padding: 9px 13px;
@@ -315,7 +498,7 @@
         transition: background 0.2s;
         white-space: nowrap;
     }
-    .chip:active { background: rgba(255, 255, 255, 0.98); }
+    .chip:active { background: var(--surface-active); }
     .chip b { font-weight: 600; color: var(--rose-deep); }
     .chip svg { width: 14px; height: 14px; flex: none; }
 
@@ -325,7 +508,7 @@
     .backdrop {
         position: absolute;
         inset: 0;
-        background: rgba(74, 21, 38, 0.42);
+        background: rgba(var(--backdrop-rgb), 0.42);
         opacity: 0;
         transition: opacity 0.28s;
     }
@@ -338,9 +521,9 @@
         transform: translate(-50%, 105%);
         transition: transform 0.3s cubic-bezier(0.22, 0.9, 0.3, 1);
         max-height: 78dvh;
-        background: #fff9fb;
+        background: var(--panel-bg);
         border-radius: 20px 20px 0 0;
-        box-shadow: 0 -12px 40px rgba(120, 29, 62, 0.25);
+        box-shadow: 0 -12px 40px rgba(var(--shadow-rgb), 0.25);
         display: flex;
         flex-direction: column;
         padding-bottom: env(safe-area-inset-bottom);
@@ -357,7 +540,7 @@
         width: 32px; height: 32px;
         border-radius: 50%;
         border: none;
-        background: rgba(214, 51, 132, 0.1);
+        background: rgba(var(--accent-rgb), 0.1);
         color: var(--rose-deep);
         display: grid;
         place-items: center;
@@ -370,9 +553,9 @@
         flex: 1;
         padding: 8px 0;
         border-radius: 10px;
-        border: 1px solid rgba(214, 51, 132, 0.18);
-        background: rgba(255, 255, 255, 0.7);
-        color: #b32568;
+        border: 1px solid rgba(var(--accent-rgb), 0.18);
+        background: var(--tab-bg);
+        color: var(--accent);
         font-size: 13px;
         font-family: inherit;
         cursor: pointer;
@@ -398,27 +581,27 @@
         border-radius: 12px;
         border: none;
         background: transparent;
-        color: #6b3a50;
+        color: var(--track-ink);
         font-size: 14px;
         font-family: inherit;
         cursor: pointer;
         text-align: left;
     }
-    .track:active { background: rgba(214, 51, 132, 0.07); }
+    .track:active { background: rgba(var(--accent-rgb), 0.07); }
     .track .num {
         width: 40px; height: 26px;
         border-radius: 8px;
-        background: rgba(214, 51, 132, 0.08);
+        background: rgba(var(--accent-rgb), 0.08);
         display: grid;
         place-items: center;
         font-size: 11.5px;
-        color: #b32568;
+        color: var(--accent);
         font-variant-numeric: tabular-nums;
         flex: none;
     }
     .track .name { flex: 1; }
     .track.active {
-        background: linear-gradient(90deg, rgba(239, 106, 163, 0.22), rgba(214, 51, 132, 0.1));
+        background: linear-gradient(90deg, rgba(var(--glow-rgb), 0.22), rgba(var(--accent-rgb), 0.1));
         color: var(--rose-deep);
         font-weight: 600;
     }
@@ -479,11 +662,18 @@
 
         <div class="meta">
             <div class="title-row">
-                <div class="part-chip" id="part-chip">PART 1</div>
-                <h1 id="title">Track 001</h1>
-                <div class="kana-tabs" id="kana-tabs">
-                    <button class="kana-tab" data-kana="hira" aria-pressed="true" aria-label="平假名" title="平假名">平</button>
-                    <button class="kana-tab" data-kana="kata" aria-pressed="false" aria-label="片假名" title="片假名">片</button>
+                <div class="title-left">
+                    <button class="skin-btn" id="skin-btn" aria-label="选择皮肤" title="皮肤">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+                    </button>
+                    <div class="part-chip" id="part-chip">PART 1</div>
+                </div>
+                <h1 id="title"><span id="title-text">Track 001</span><span class="pdf-badge" id="pdf-badge"></span></h1>
+                <div class="title-right">
+                    <div class="kana-tabs" id="kana-tabs">
+                        <button class="kana-tab" data-kana="hira" aria-pressed="true" aria-label="平假名" title="平假名">平</button>
+                        <button class="kana-tab" data-kana="kata" aria-pressed="false" aria-label="片假名" title="片假名">片</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -526,7 +716,7 @@
                 <b id="mode-val">列表循环</b>
             </button>
             <button class="chip" id="speed">倍速 <b id="speed-val">1.0x</b></button>
-            <button class="chip" id="repeat" aria-label="重复次数">重复 <b id="repeat-val">1x</b></button>
+            <button class="chip" id="repeat" aria-label="重复次数">重复 <b id="repeat-val">3x</b></button>
         </div>
     </main>
 </div>
@@ -542,6 +732,16 @@
         </div>
         <div class="tabs" id="tabs"></div>
         <div class="list" id="list"></div>
+    </div>
+</div>
+
+<div class="skin-pop" id="skin-pop">
+    <div class="skin-pop-backdrop" id="skin-pop-backdrop"></div>
+    <div class="skin-card" role="dialog" aria-label="选择皮肤">
+        <div class="skin-card-title">选择皮肤</div>
+        <button class="skin-opt" data-skin="sakura"><span class="skin-dot sakura"></span>樱花粉</button>
+        <button class="skin-opt" data-skin="konjo"><span class="skin-dot konjo"></span>紺青物語</button>
+        <button class="skin-opt" data-skin="paper"><span class="skin-dot paper"></span>和纸米白</button>
     </div>
 </div>
 
@@ -590,6 +790,7 @@
     const curTimeEl = document.getElementById('cur-time');
     const durTimeEl = document.getElementById('dur-time');
     const titleEl = document.getElementById('title');
+    const titleTextEl = document.getElementById('title-text');
     const partChipEl = document.getElementById('part-chip');
     const playIcon = document.getElementById('play-icon');
     const discWrap = document.getElementById('disc-wrap');
@@ -601,15 +802,30 @@
     const listEl = document.getElementById('list');
     const trackButtons = [];
     const pageImg = document.getElementById('page-img');
+    const pdfBadgeEl = document.getElementById('pdf-badge');
     const kanaTabsEl = document.getElementById('kana-tabs');
     const kanaButtons = Array.from(kanaTabsEl.querySelectorAll('.kana-tab'));
+
+    const SKINS = [
+        { id: 'sakura', name: '樱花粉', bg: '#fdf6f1' },
+        { id: 'konjo', name: '紺青物語', bg: '#0e1a2f' },
+        { id: 'paper', name: '和纸米白', bg: '#f5efe2' },
+    ];
+    const MOSAIC_PALETTES = {
+        sakura: ['#d88aa5', '#c9758f', '#b9607d', '#a74d6c', '#943c5c', '#7e2e4d', '#69233f'],
+        konjo: ['#2f4a78', '#29406a', '#23375e', '#1d2d50', '#172442', '#111c34', '#0c1528'],
+        paper: ['#e3d7bd', '#d9caa9', '#cdbb94', '#c0ab80', '#b39c6e', '#a68e5d', '#99814f'],
+    };
+    const skinPop = document.getElementById('skin-pop');
+    const skinOpts = Array.from(skinPop.querySelectorAll('.skin-opt'));
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 
     let kanaType = 'hira';
     let currentIndex = 0;
     let isSeeking = false;
     let speedIndex = 1;
     let modeIndex = 0;
-    let repeatCount = 1;
+    let repeatCount = 3;
     let trackPlays = 0;
     let useMp3Prefix = false;
     let playIntent = false;
@@ -625,6 +841,34 @@
             try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
         }
     };
+
+    let skin = store.get('mp3.skin', 'sakura');
+    if (!SKINS.some(s => s.id === skin)) skin = 'sakura';
+    document.body.dataset.skin = skin;
+
+    function applySkin(next) {
+        if (!SKINS.some(s => s.id === next)) return;
+        skin = next;
+        document.body.dataset.skin = skin;
+        const info = SKINS.find(s => s.id === skin);
+        if (themeColorMeta) themeColorMeta.setAttribute('content', info.bg);
+        skinOpts.forEach(b => b.classList.toggle('active', b.dataset.skin === skin));
+        buildMosaic();
+        store.set('mp3.skin', skin);
+    }
+
+    skinOpts.forEach(b => {
+        b.addEventListener('click', () => {
+            applySkin(b.dataset.skin);
+            skinPop.classList.remove('open');
+        });
+    });
+    document.getElementById('skin-btn').addEventListener('click', () => {
+        skinPop.classList.add('open');
+    });
+    document.getElementById('skin-pop-backdrop').addEventListener('click', () => {
+        skinPop.classList.remove('open');
+    });
 
     function fmt(sec) {
         if (!isFinite(sec) || sec < 0) sec = 0;
@@ -651,7 +895,7 @@
         const cell = 54;
         const cols = Math.max(6, Math.round(window.innerWidth / cell));
         const rows = Math.max(10, Math.ceil(window.innerHeight / cell) + 1);
-        const palette = ['#d88aa5', '#c9758f', '#b9607d', '#a74d6c', '#943c5c', '#7e2e4d', '#69233f'];
+        const palette = MOSAIC_PALETTES[skin] || MOSAIC_PALETTES.sakura;
         bg.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
         const frag = document.createDocumentFragment();
         for (let i = 0; i < cols * rows; i++) {
@@ -760,10 +1004,13 @@
     }
 
     /* ---------- Kana page (part2) ---------- */
-    function pageSrcFor(t, kana) {
+    function pageFor(t, kana) {
         const x = parseInt(t.num, 10);
-        const page = 2 * x + (kana === 'kata' ? 16 : 15);
-        return 'pages/p' + String(page).padStart(3, '0') + '.jpg';
+        return 2 * x + (kana === 'kata' ? 16 : 15);
+    }
+
+    function pageSrcFor(t, kana) {
+        return 'pages/p' + String(pageFor(t, kana)).padStart(3, '0') + '.jpg';
     }
 
     function applyKana() {
@@ -774,6 +1021,7 @@
         });
         const t = tracks[currentIndex];
         if (!t || t.part !== 'part2') return;
+        pdfBadgeEl.textContent = 'Pdf' + pageFor(t, kanaType);
         pageImg.src = pageSrcFor(t, kanaType);
         new Image().src = pageSrcFor(t, kanaType === 'hira' ? 'kata' : 'hira');
     }
@@ -823,7 +1071,7 @@
         const t = tracks[idx];
         document.body.classList.toggle('page-mode', t.part === 'part2');
         applyKana();
-        titleEl.textContent = t.title;
+        titleTextEl.textContent = t.title;
         partChipEl.textContent = t.partLabel.toUpperCase();
         document.title = t.title + ' · 配套音频';
         updateActiveTrack();
@@ -845,10 +1093,13 @@
     }
 
     function randomOther() {
-        if (tracks.length <= 1) return currentIndex;
-        let r;
-        do { r = Math.floor(Math.random() * tracks.length); } while (r === currentIndex);
-        return r;
+        const part = tracks[currentIndex].part;
+        const pool = [];
+        tracks.forEach((t, i) => {
+            if (t.part === part && i !== currentIndex) pool.push(i);
+        });
+        if (!pool.length) return currentIndex;
+        return pool[Math.floor(Math.random() * pool.length)];
     }
 
     function nextTrack(auto) {
@@ -920,8 +1171,9 @@
         store.set('mp3.modeIndex', modeIndex);
     });
 
+    const REPEATS = [3, 5, 1];
     document.getElementById('repeat').addEventListener('click', () => {
-        repeatCount = repeatCount === 1 ? 3 : 1;
+        repeatCount = REPEATS[(REPEATS.indexOf(repeatCount) + 1) % REPEATS.length];
         trackPlays = 0;
         applyRepeat();
         store.set('mp3.repeatCount', repeatCount);
@@ -996,7 +1248,7 @@
                 if (p && p.catch) p.catch(() => {});
             }
         } else {
-            titleEl.textContent = '音频加载失败，请检查文件';
+            titleTextEl.textContent = '音频加载失败，请检查文件';
         }
     });
 
@@ -1030,6 +1282,8 @@
     }
 
     /* ---------- Init ---------- */
+    applySkin(skin);
+
     const savedSpeed = Number(store.get('mp3.speedIndex', 1));
     if (Number.isInteger(savedSpeed) && savedSpeed >= 0 && savedSpeed < SPEEDS.length) {
         speedIndex = savedSpeed;
@@ -1042,8 +1296,8 @@
     }
     applyMode();
 
-    const savedRepeat = Number(store.get('mp3.repeatCount', 1));
-    repeatCount = savedRepeat === 3 ? 3 : 1;
+    const savedRepeat = Number(store.get('mp3.repeatCount', 3));
+    repeatCount = REPEATS.includes(savedRepeat) ? savedRepeat : 3;
     applyRepeat();
 
     let startIdx = Number(store.get('mp3.lastIndex', 0));
