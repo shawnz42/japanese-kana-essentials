@@ -26,6 +26,9 @@
         background: var(--bg);
         min-height: 100dvh;
         -webkit-font-smoothing: antialiased;
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
         overflow-x: hidden;
     }
 
@@ -598,9 +601,32 @@
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(buildMosaic, 250);
     });
-    document.addEventListener('click', (e) => {
+    let pressTimer = null;
+    let pressStart = null;
+    const LONG_PRESS_MS = 550;
+    const MOVE_TOLERANCE = 12;
+    function cancelPress() {
+        if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+        pressStart = null;
+    }
+    document.addEventListener('pointerdown', (e) => {
         if (e.target.closest('button, input, a, .sheet')) return;
-        buildMosaic();
+        pressStart = { x: e.clientX, y: e.clientY };
+        pressTimer = setTimeout(() => {
+            pressTimer = null;
+            pressStart = null;
+            buildMosaic();
+            if (navigator.vibrate) navigator.vibrate(15);
+        }, LONG_PRESS_MS);
+    });
+    document.addEventListener('pointermove', (e) => {
+        if (!pressTimer || !pressStart) return;
+        if (Math.hypot(e.clientX - pressStart.x, e.clientY - pressStart.y) > MOVE_TOLERANCE) cancelPress();
+    });
+    document.addEventListener('pointerup', cancelPress);
+    document.addEventListener('pointercancel', cancelPress);
+    document.addEventListener('contextmenu', (e) => {
+        if (!e.target.closest('button, input, a')) e.preventDefault();
     });
 
     /* ---------- Playlist ---------- */
