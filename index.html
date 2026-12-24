@@ -827,6 +827,7 @@
     let trackPlays = 0;
     let useMp3Prefix = false;
     let playIntent = false;
+    let imgWaitToken = 0;
 
     const store = {
         get(k, d) {
@@ -1062,8 +1063,36 @@
         repeatValEl.textContent = repeatCount + 'x';
     }
 
+    function playWhenReady() {
+        const t = tracks[currentIndex];
+        const token = ++imgWaitToken;
+        const start = () => {
+            if (token !== imgWaitToken) return;
+            playIntent = true;
+            const p = audio.play();
+            if (p && p.catch) p.catch(() => {});
+        };
+        if (!t || t.part !== 'part2' || (pageImg.complete && pageImg.naturalWidth > 0)) {
+            start();
+            return;
+        }
+        let done = false;
+        const finish = () => {
+            if (done) return;
+            done = true;
+            pageImg.removeEventListener('load', finish);
+            pageImg.removeEventListener('error', finish);
+            clearTimeout(timer);
+            start();
+        };
+        const timer = setTimeout(finish, 8000);
+        pageImg.addEventListener('load', finish);
+        pageImg.addEventListener('error', finish);
+    }
+
     function loadTrack(idx, autoplay) {
         if (idx < 0 || idx >= tracks.length) return;
+        imgWaitToken++;
         currentIndex = idx;
         trackPlays = 0;
         const t = tracks[idx];
@@ -1084,10 +1113,7 @@
         curTimeEl.textContent = '00:00';
         durTimeEl.textContent = '00:00';
 
-        if (autoplay) {
-            const p = audio.play();
-            if (p && p.catch) p.catch(() => {});
-        }
+        if (autoplay) playWhenReady();
     }
 
     function randomOther() {
@@ -1145,9 +1171,7 @@
 
     document.getElementById('play').addEventListener('click', () => {
         if (audio.paused) {
-            playIntent = true;
-            const p = audio.play();
-            if (p && p.catch) p.catch(() => {});
+            playWhenReady();
         } else {
             audio.pause();
         }
@@ -1241,10 +1265,7 @@
             audio.src = urlFor(tracks[currentIndex]);
             audio.load();
             applySpeed();
-            if (playIntent) {
-                const p = audio.play();
-                if (p && p.catch) p.catch(() => {});
-            }
+            if (playIntent) playWhenReady();
         } else {
             titleTextEl.textContent = '音频加载失败，请检查文件';
         }
@@ -1267,9 +1288,7 @@
     if ('mediaSession' in navigator) {
         try {
             navigator.mediaSession.setActionHandler('play', () => {
-                playIntent = true;
-                const p = audio.play();
-                if (p && p.catch) p.catch(() => {});
+                playWhenReady();
             });
             navigator.mediaSession.setActionHandler('pause', () => audio.pause());
             navigator.mediaSession.setActionHandler('previoustrack', prevTrack);
