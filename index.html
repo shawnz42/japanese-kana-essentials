@@ -241,14 +241,13 @@
     .title-left {
         display: flex;
         align-items: center;
-        justify-content: flex-end;
+        justify-content: space-between;
         gap: 6px;
         justify-self: stretch;
         min-width: 0;
     }
-    .page-mode .title-left { justify-content: space-between; }
     .skin-btn {
-        display: none;
+        display: grid;
         width: 26px;
         height: 26px;
         border-radius: 50%;
@@ -259,7 +258,6 @@
         cursor: pointer;
         flex: none;
     }
-    .page-mode .skin-btn { display: grid; }
     .skin-btn svg { width: 14px; height: 14px; }
     .skin-pop {
         position: fixed;
@@ -1171,7 +1169,7 @@
         store.set('mp3.modeIndex', modeIndex);
     });
 
-    const REPEATS = [3, 5, 1];
+    const REPEATS = [3, 1, 5];
     document.getElementById('repeat').addEventListener('click', () => {
         repeatCount = REPEATS[(REPEATS.indexOf(repeatCount) + 1) % REPEATS.length];
         trackPlays = 0;
