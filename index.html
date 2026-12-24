@@ -514,6 +514,8 @@
     const MODES = [
         { id: 'loop', label: '列表循环' },
         { id: 'one', label: '单曲循环' },
+        { id: 'one3', label: '单曲 3 遍' },
+        { id: 'once', label: '单曲 1 遍' },
         { id: 'shuffle', label: '随机播放' },
         { id: 'order', label: '顺序播放' },
     ];
@@ -540,6 +542,7 @@
     let isSeeking = false;
     let speedIndex = 1;
     let modeIndex = 0;
+    let trackPlays = 0;
     let useMp3Prefix = false;
     let playIntent = false;
 
@@ -697,6 +700,7 @@
 
     function applyMode() {
         audio.loop = MODES[modeIndex].id === 'one';
+        trackPlays = 0;
         modeValEl.textContent = MODES[modeIndex].label;
     }
 
@@ -717,6 +721,7 @@
     function loadTrack(idx, autoplay) {
         if (idx < 0 || idx >= tracks.length) return;
         currentIndex = idx;
+        trackPlays = 0;
         const t = tracks[idx];
         titleEl.textContent = t.title;
         partChipEl.textContent = t.partLabel.toUpperCase();
@@ -857,10 +862,29 @@
     });
 
     audio.addEventListener('ended', () => {
-        if (MODES[modeIndex].id === 'one') {
+        const mode = MODES[modeIndex].id;
+        if (mode === 'one') {
             audio.currentTime = 0;
             const p = audio.play();
             if (p && p.catch) p.catch(() => {});
+            return;
+        }
+        if (mode === 'one3') {
+            trackPlays++;
+            if (trackPlays < 3) {
+                audio.currentTime = 0;
+                const p = audio.play();
+                if (p && p.catch) p.catch(() => {});
+            } else {
+                trackPlays = 0;
+                audio.currentTime = 0;
+                syncPlayUI(false);
+            }
+            return;
+        }
+        if (mode === 'once') {
+            audio.currentTime = 0;
+            syncPlayUI(false);
             return;
         }
         nextTrack(true);
