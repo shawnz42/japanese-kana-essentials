@@ -40,7 +40,8 @@
         pointer-events: none;
         overflow: hidden;
     }
-    #mosaic .sq { aspect-ratio: 1; border-radius: 10px; }
+    #mosaic .sq { aspect-ratio: 1; border-radius: 10px; animation: sqPop 0.28s ease-out backwards; }
+    @keyframes sqPop { from { transform: scale(0.55); } to { transform: scale(1); } }
     #veil {
         position: fixed;
         inset: 0;
@@ -585,6 +586,7 @@
             if (Math.random() < 0.12) { frag.appendChild(d); continue; }
             d.style.background = palette[Math.floor(Math.random() * palette.length)];
             d.style.opacity = (0.36 + Math.random() * 0.28).toFixed(2);
+            d.style.animationDelay = (Math.random() * 0.18).toFixed(2) + 's';
             frag.appendChild(d);
         }
         bg.innerHTML = '';
@@ -595,6 +597,10 @@
     window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(buildMosaic, 250);
+    });
+    document.addEventListener('click', (e) => {
+        if (e.target.closest('button, input, a, .sheet')) return;
+        buildMosaic();
     });
 
     /* ---------- Playlist ---------- */
