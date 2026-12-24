@@ -101,6 +101,60 @@
         width: 100%;
     }
 
+    /* ---------- Kana page ---------- */
+    .page-view {
+        display: none;
+        width: fit-content;
+        max-width: min(calc(100vw - 10px), 460px);
+        border-radius: 16px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 14px 32px rgba(168, 27, 79, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.7);
+    }
+    .page-view img {
+        display: block;
+        max-width: 100%;
+        max-height: min(42dvh, 460px);
+        width: auto;
+        height: auto;
+        margin: 0 auto;
+    }
+    .page-mode .page-view { display: block; }
+    .page-mode .disc-wrap { display: none; }
+    .page-mode .stage { gap: clamp(10px, 1.8vh, 16px); }
+    .title-row {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+    }
+    .kana-tabs {
+        display: none;
+        justify-self: end;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--surface-border);
+        flex: none;
+    }
+    .page-mode .kana-tabs { display: flex; }
+    .kana-tab {
+        border: none;
+        background: transparent;
+        color: #b32568;
+        font-size: 13px;
+        font-family: inherit;
+        padding: 5px 12px;
+        border-radius: 999px;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+    .kana-tab.active {
+        background: linear-gradient(135deg, var(--a1), var(--a2));
+        color: #fff;
+    }
+
     .disc-wrap { position: relative; display: grid; place-items: center; }
     .disc-wrap::before {
         content: '';
@@ -152,16 +206,18 @@
     }
     .disc-label svg { width: 42%; height: 42%; }
 
-    .meta { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .meta { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
     .part-chip {
         font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
         padding: 4px 10px; border-radius: 999px;
         background: rgba(214, 51, 132, 0.12);
         color: #b32568;
         border: 1px solid rgba(214, 51, 132, 0.28);
+        justify-self: end;
+        margin-right: 8px;
+        white-space: nowrap;
     }
     h1 { font-size: clamp(22px, 6vw, 26px); font-weight: 700; letter-spacing: 0.01em; color: var(--ink); }
-    .sub { font-size: 12.5px; color: var(--ink2); }
 
     /* ---------- Progress ---------- */
     .progress { width: 100%; }
@@ -409,6 +465,10 @@
     </header>
 
     <main class="stage">
+        <div class="page-view" id="page-view">
+            <img id="page-img" alt="假名笔画演示">
+        </div>
+
         <div class="disc-wrap" id="disc-wrap">
             <div class="disc">
                 <div class="disc-label">
@@ -418,9 +478,14 @@
         </div>
 
         <div class="meta">
-            <div class="part-chip" id="part-chip">PART 1</div>
-            <h1 id="title">Track 001</h1>
-            <div class="sub" id="subtitle">part1 · 001.mp3</div>
+            <div class="title-row">
+                <div class="part-chip" id="part-chip">PART 1</div>
+                <h1 id="title">Track 001</h1>
+                <div class="kana-tabs" id="kana-tabs">
+                    <button class="kana-tab" data-kana="hira" aria-pressed="true" aria-label="平假名" title="平假名">平</button>
+                    <button class="kana-tab" data-kana="kata" aria-pressed="false" aria-label="片假名" title="片假名">片</button>
+                </div>
+            </div>
         </div>
 
         <div class="progress">
@@ -528,7 +593,6 @@
     const durTimeEl = document.getElementById('dur-time');
     const titleEl = document.getElementById('title');
     const partChipEl = document.getElementById('part-chip');
-    const subtitleEl = document.getElementById('subtitle');
     const playIcon = document.getElementById('play-icon');
     const discWrap = document.getElementById('disc-wrap');
     const speedValEl = document.getElementById('speed-val');
@@ -537,7 +601,11 @@
     const tabsEl = document.getElementById('tabs');
     const listEl = document.getElementById('list');
     const trackButtons = [];
+    const pageImg = document.getElementById('page-img');
+    const kanaTabsEl = document.getElementById('kana-tabs');
+    const kanaButtons = Array.from(kanaTabsEl.querySelectorAll('.kana-tab'));
 
+    let kanaType = 'hira';
     let currentIndex = 0;
     let isSeeking = false;
     let speedIndex = 1;
@@ -691,6 +759,33 @@
         sheet.classList.remove('open');
     }
 
+    /* ---------- Kana page (part2) ---------- */
+    function pageSrcFor(t, kana) {
+        const x = parseInt(t.num, 10);
+        const page = 2 * x + (kana === 'kata' ? 16 : 15);
+        return 'pages/p' + String(page).padStart(3, '0') + '.jpg';
+    }
+
+    function applyKana() {
+        kanaButtons.forEach(b => {
+            const on = b.dataset.kana === kanaType;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-pressed', String(on));
+        });
+        const t = tracks[currentIndex];
+        if (!t || t.part !== 'part2') return;
+        pageImg.src = pageSrcFor(t, kanaType);
+        new Image().src = pageSrcFor(t, kanaType === 'hira' ? 'kata' : 'hira');
+    }
+
+    kanaButtons.forEach(b => {
+        b.addEventListener('click', () => {
+            kanaType = b.dataset.kana;
+            store.set('mp3.kanaType', kanaType);
+            applyKana();
+        });
+    });
+
     /* ---------- Playback ---------- */
     function applySpeed() {
         audio.playbackRate = SPEEDS[speedIndex];
@@ -723,9 +818,10 @@
         currentIndex = idx;
         trackPlays = 0;
         const t = tracks[idx];
+        document.body.classList.toggle('page-mode', t.part === 'part2');
+        applyKana();
         titleEl.textContent = t.title;
         partChipEl.textContent = t.partLabel.toUpperCase();
-        subtitleEl.textContent = t.partLabel + ' · ' + t.file;
         document.title = t.title + ' · 配套音频';
         updateActiveTrack();
         updateMediaSession(t);
@@ -901,7 +997,7 @@
                 if (p && p.catch) p.catch(() => {});
             }
         } else {
-            subtitleEl.textContent = '音频加载失败，请检查文件';
+            titleEl.textContent = '音频加载失败，请检查文件';
         }
     });
 
@@ -958,6 +1054,8 @@
         if (found >= 0) startIdx = found;
     }
     if (!Number.isInteger(startIdx) || startIdx < 0 || startIdx >= tracks.length) startIdx = 0;
+
+    kanaType = store.get('mp3.kanaType', 'hira') === 'kata' ? 'kata' : 'hira';
 
     showPart(tracks[startIdx].part);
     loadTrack(startIdx, false);
