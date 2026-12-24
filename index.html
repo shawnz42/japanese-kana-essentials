@@ -189,7 +189,28 @@
         width: auto;
         height: auto;
         margin: 0 auto;
+        transition: opacity 0.2s, filter 0.2s;
     }
+    .page-view.loading { min-width: 240px; min-height: 210px; }
+    .page-view.loading img { opacity: 0.35; filter: blur(1px); }
+    .page-view::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 30px;
+        height: 30px;
+        margin: -15px 0 0 -15px;
+        border-radius: 50%;
+        border: 3px solid rgba(var(--accent-rgb), 0.2);
+        border-top-color: var(--accent);
+        animation: pageSpin 0.8s linear infinite;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.15s;
+    }
+    .page-view.loading::after { opacity: 1; }
+    @keyframes pageSpin { to { transform: rotate(360deg); } }
     .page-mode .page-view { display: block; }
     .pdf-badge {
         position: absolute;
@@ -800,6 +821,7 @@
     const listEl = document.getElementById('list');
     const trackButtons = [];
     const pageImg = document.getElementById('page-img');
+    const pageView = document.getElementById('page-view');
     const pdfBadgeEl = document.getElementById('pdf-badge');
     const kanaTabsEl = document.getElementById('kana-tabs');
     const kanaButtons = Array.from(kanaTabsEl.querySelectorAll('.kana-tab'));
@@ -1013,8 +1035,12 @@
         return 'pages/p' + String(pageFor(t, kana)).padStart(3, '0') + (useWebp ? '.webp' : '.jpg');
     }
 
+    pageImg.addEventListener('load', () => pageView.classList.remove('loading'));
     pageImg.addEventListener('error', () => {
-        if (!useWebp) return;
+        if (!useWebp) {
+            pageView.classList.remove('loading');
+            return;
+        }
         useWebp = false;
         applyKana();
     });
@@ -1028,6 +1054,7 @@
         const t = tracks[currentIndex];
         if (!t || t.part !== 'part2') return;
         pdfBadgeEl.textContent = 'Pdf' + pageFor(t, kanaType);
+        pageView.classList.add('loading');
         pageImg.src = pageSrcFor(t, kanaType);
         new Image().src = pageSrcFor(t, kanaType === 'hira' ? 'kata' : 'hira');
     }
@@ -1090,6 +1117,7 @@
             pageImg.removeEventListener('load', finish);
             pageImg.removeEventListener('error', finish);
             clearTimeout(timer);
+            pageView.classList.remove('loading');
             start();
         };
         const timer = setTimeout(finish, 8000);
