@@ -1008,9 +1008,16 @@
         return 2 * x + (kana === 'kata' ? 16 : 15);
     }
 
+    let useWebp = true;
     function pageSrcFor(t, kana) {
-        return 'pages/p' + String(pageFor(t, kana)).padStart(3, '0') + '.jpg';
+        return 'pages/p' + String(pageFor(t, kana)).padStart(3, '0') + (useWebp ? '.webp' : '.jpg');
     }
+
+    pageImg.addEventListener('error', () => {
+        if (!useWebp) return;
+        useWebp = false;
+        applyKana();
+    });
 
     function applyKana() {
         kanaButtons.forEach(b => {
