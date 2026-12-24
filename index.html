@@ -526,7 +526,7 @@
                 <b id="mode-val">列表循环</b>
             </button>
             <button class="chip" id="speed">倍速 <b id="speed-val">1.0x</b></button>
-            <button class="chip" id="open-list-2">播放列表</button>
+            <button class="chip" id="repeat" aria-label="重复次数">重复 <b id="repeat-val">1x</b></button>
         </div>
     </main>
 </div>
@@ -579,8 +579,6 @@
     const MODES = [
         { id: 'loop', label: '列表循环' },
         { id: 'one', label: '单曲循环' },
-        { id: 'one3', label: '单曲 3 遍' },
-        { id: 'once', label: '单曲 1 遍' },
         { id: 'shuffle', label: '随机播放' },
         { id: 'order', label: '顺序播放' },
     ];
@@ -597,6 +595,7 @@
     const discWrap = document.getElementById('disc-wrap');
     const speedValEl = document.getElementById('speed-val');
     const modeValEl = document.getElementById('mode-val');
+    const repeatValEl = document.getElementById('repeat-val');
     const sheet = document.getElementById('sheet');
     const tabsEl = document.getElementById('tabs');
     const listEl = document.getElementById('list');
@@ -610,6 +609,7 @@
     let isSeeking = false;
     let speedIndex = 1;
     let modeIndex = 0;
+    let repeatCount = 1;
     let trackPlays = 0;
     let useMp3Prefix = false;
     let playIntent = false;
@@ -795,7 +795,6 @@
 
     function applyMode() {
         audio.loop = MODES[modeIndex].id === 'one';
-        trackPlays = 0;
         modeValEl.textContent = MODES[modeIndex].label;
     }
 
@@ -811,6 +810,10 @@
             }
             navigator.mediaSession.playbackState = audio.paused ? 'paused' : 'playing';
         } catch (e) {}
+    }
+
+    function applyRepeat() {
+        repeatValEl.textContent = repeatCount + 'x';
     }
 
     function loadTrack(idx, autoplay) {
@@ -917,8 +920,14 @@
         store.set('mp3.modeIndex', modeIndex);
     });
 
+    document.getElementById('repeat').addEventListener('click', () => {
+        repeatCount = repeatCount === 1 ? 3 : 1;
+        trackPlays = 0;
+        applyRepeat();
+        store.set('mp3.repeatCount', repeatCount);
+    });
+
     document.getElementById('open-list').addEventListener('click', openSheet);
-    document.getElementById('open-list-2').addEventListener('click', openSheet);
     document.getElementById('close-list').addEventListener('click', closeSheet);
     document.getElementById('backdrop').addEventListener('click', closeSheet);
 
@@ -965,24 +974,14 @@
             if (p && p.catch) p.catch(() => {});
             return;
         }
-        if (mode === 'one3') {
-            trackPlays++;
-            if (trackPlays < 3) {
-                audio.currentTime = 0;
-                const p = audio.play();
-                if (p && p.catch) p.catch(() => {});
-            } else {
-                trackPlays = 0;
-                audio.currentTime = 0;
-                syncPlayUI(false);
-            }
-            return;
-        }
-        if (mode === 'once') {
+        trackPlays++;
+        if (trackPlays < repeatCount) {
             audio.currentTime = 0;
-            syncPlayUI(false);
+            const p = audio.play();
+            if (p && p.catch) p.catch(() => {});
             return;
         }
+        trackPlays = 0;
         nextTrack(true);
     });
 
@@ -1042,6 +1041,10 @@
         modeIndex = savedMode;
     }
     applyMode();
+
+    const savedRepeat = Number(store.get('mp3.repeatCount', 1));
+    repeatCount = savedRepeat === 3 ? 3 : 1;
+    applyRepeat();
 
     let startIdx = Number(store.get('mp3.lastIndex', 0));
     const params = new URLSearchParams(location.search);
