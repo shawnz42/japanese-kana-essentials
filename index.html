@@ -1086,6 +1086,17 @@
         return 'pages/p' + String(pageFor(t, kana)).padStart(3, '0') + (useWebp ? '.webp' : '.jpg');
     }
 
+    let preloadFor = -1;
+    const preloader = new Audio();
+    preloader.preload = 'auto';
+    const preloadImg = new Image();
+    function preloadNext(idx) {
+        const n = tracks[idx + 1];
+        if (!n) return;
+        preloader.src = urlFor(n);
+        preloadImg.src = pageSrcFor(n, kanaType);
+    }
+
     function updateScrollHint() {
         const t = tracks[currentIndex];
         const scrollable = !!t && t.part !== 'part2' && pageView.scrollHeight - pageView.clientHeight > 24;
@@ -1199,6 +1210,7 @@
         imgWaitToken++;
         currentIndex = idx;
         trackPlays = 0;
+        preloadFor = -1;
         const t = tracks[idx];
         document.body.classList.add('page-mode');
         document.body.classList.toggle('track-mode', t.part !== 'part2');
@@ -1326,6 +1338,10 @@
     audio.addEventListener('playing', () => {
         syncPlayUI(true);
         applySpeed();
+        if (preloadFor !== currentIndex) {
+            preloadFor = currentIndex;
+            preloadNext(currentIndex);
+        }
     });
 
     audio.addEventListener('loadedmetadata', () => {
