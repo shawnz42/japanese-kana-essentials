@@ -212,18 +212,44 @@
     .page-view.loading::after { opacity: 1; }
     @keyframes pageSpin { to { transform: rotate(360deg); } }
     .page-mode .page-view { display: block; }
-    .part3-mode .page-view {
+    .page-wrap { position: relative; }
+    .scroll-hint {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 56px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        padding-bottom: 8px;
+        border-radius: 0 0 16px 16px;
+        background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.9));
+        color: var(--accent);
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.25s, visibility 0.25s;
+    }
+    .scroll-hint.show { opacity: 0.65; visibility: visible; }
+    .scroll-hint svg { width: 22px; height: 22px; animation: hintBob 1.4s ease-in-out infinite; }
+    @keyframes hintBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+    .track-mode .page-view {
+        display: flex;
+        flex-direction: column;
         width: min(calc(100vw - 10px), 460px);
+        min-height: 210px;
         max-height: min(55dvh, 560px);
         overflow-y: auto;
         overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: thin;
     }
-    .part3-mode .page-view img {
+    .track-mode .page-view img {
         width: 100%;
         max-width: none;
         max-height: none;
+        margin: auto;
     }
     .pdf-badge {
         position: absolute;
@@ -244,6 +270,7 @@
         white-space: nowrap;
     }
     .page-mode .pdf-badge { display: block; }
+    .page-mode .pdf-badge:empty { display: none; }
     .page-mode .disc-wrap { display: none; }
     .page-mode .stage { gap: clamp(10px, 1.8vh, 16px); }
     .title-row {
@@ -272,7 +299,7 @@
         flex: none;
     }
     .page-mode .kana-tabs { display: flex; }
-    .part3-mode .kana-tabs { display: none; }
+    .track-mode .kana-tabs { display: none; }
     .title-left {
         display: flex;
         align-items: center;
@@ -681,8 +708,13 @@
     </header>
 
     <main class="stage">
-        <div class="page-view" id="page-view">
-            <img id="page-img" alt="假名笔画演示">
+        <div class="page-wrap">
+            <div class="page-view" id="page-view">
+                <img id="page-img" alt="假名笔画演示">
+            </div>
+            <div class="scroll-hint" id="scroll-hint" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
         </div>
 
         <div class="disc-wrap" id="disc-wrap">
@@ -836,6 +868,7 @@
     const trackButtons = [];
     const pageImg = document.getElementById('page-img');
     const pageView = document.getElementById('page-view');
+    const scrollHintEl = document.getElementById('scroll-hint');
     const pdfBadgeEl = document.getElementById('pdf-badge');
     const kanaTabsEl = document.getElementById('kana-tabs');
     const kanaButtons = Array.from(kanaTabsEl.querySelectorAll('.kana-tab'));
@@ -1048,13 +1081,26 @@
 
     let useWebp = true;
     function pageSrcFor(t, kana) {
+        if (t.part === 'part1') return 'pages1/t' + t.num + '.webp';
         if (t.part === 'part3') return 'pages3/t' + t.num + '.webp';
         return 'pages/p' + String(pageFor(t, kana)).padStart(3, '0') + (useWebp ? '.webp' : '.jpg');
     }
 
-    pageImg.addEventListener('load', () => pageView.classList.remove('loading'));
+    function updateScrollHint() {
+        const t = tracks[currentIndex];
+        const scrollable = !!t && t.part !== 'part2' && pageView.scrollHeight - pageView.clientHeight > 24;
+        scrollHintEl.classList.toggle('show', scrollable && pageView.scrollTop < 8);
+    }
+
+    pageView.addEventListener('scroll', updateScrollHint, { passive: true });
+    window.addEventListener('resize', updateScrollHint);
+
+    pageImg.addEventListener('load', () => {
+        pageView.classList.remove('loading');
+        updateScrollHint();
+    });
     pageImg.addEventListener('error', () => {
-        if (!useWebp || tracks[currentIndex].part === 'part3') {
+        if (!useWebp || tracks[currentIndex].part !== 'part2') {
             pageView.classList.remove('loading');
             return;
         }
@@ -1069,9 +1115,12 @@
             b.setAttribute('aria-pressed', String(on));
         });
         const t = tracks[currentIndex];
-        if (!t || (t.part !== 'part2' && t.part !== 'part3')) return;
-        pdfBadgeEl.textContent = 'Pdf' + (t.part === 'part3' ? PDF_PAGES_3[parseInt(t.num, 10)] : pageFor(t, kanaType));
+        if (!t) return;
+        if (t.part === 'part2') pdfBadgeEl.textContent = 'Pdf' + pageFor(t, kanaType);
+        else if (t.part === 'part3') pdfBadgeEl.textContent = 'Pdf' + PDF_PAGES_3[parseInt(t.num, 10)];
+        else pdfBadgeEl.textContent = '';
         pageView.classList.add('loading');
+        scrollHintEl.classList.remove('show');
         pageView.scrollTop = 0;
         pageImg.src = pageSrcFor(t, kanaType);
         if (t.part === 'part2') {
@@ -1151,8 +1200,8 @@
         currentIndex = idx;
         trackPlays = 0;
         const t = tracks[idx];
-        document.body.classList.toggle('page-mode', t.part === 'part2' || t.part === 'part3');
-        document.body.classList.toggle('part3-mode', t.part === 'part3');
+        document.body.classList.add('page-mode');
+        document.body.classList.toggle('track-mode', t.part !== 'part2');
         applyKana();
         titleTextEl.textContent = t.title;
         partChipEl.textContent = t.partLabel.toUpperCase();
