@@ -212,6 +212,19 @@
     .page-view.loading::after { opacity: 1; }
     @keyframes pageSpin { to { transform: rotate(360deg); } }
     .page-mode .page-view { display: block; }
+    .part3-mode .page-view {
+        width: min(calc(100vw - 10px), 460px);
+        max-height: min(55dvh, 560px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+    }
+    .part3-mode .page-view img {
+        width: 100%;
+        max-width: none;
+        max-height: none;
+    }
     .pdf-badge {
         position: absolute;
         left: 100%;
@@ -259,6 +272,7 @@
         flex: none;
     }
     .page-mode .kana-tabs { display: flex; }
+    .part3-mode .kana-tabs { display: none; }
     .title-left {
         display: flex;
         align-items: center;
@@ -1024,7 +1038,9 @@
         sheet.classList.remove('open');
     }
 
-    /* ---------- Kana page (part2) ---------- */
+    /* ---------- Kana page (part2) / track page (part3) ---------- */
+    const PDF_PAGES_3 = {"51":"123","52":"123-124","53":"124-125","54":"125","55":"125-126","56":"126","57":"127","58":"127-128","59":"128","60":"129","61":"129-130","62":"130","63":"131","64":"131-132","65":"132","66":"135","67":"135","68":"135-136","69":"136","70":"136-137","71":"137","72":"137","73":"137-138","74":"138","75":"138","76":"141-142","77":"143-144","78":"145-146","79":"147-148","80":"149-150","81":"153","82":"153","83":"153-154","84":"154","85":"154-155","86":"155","87":"155","88":"155-156","89":"156","90":"156","91":"159","92":"159","93":"159","94":"159","95":"159-160","96":"160","97":"160","98":"160","99":"160","100":"160","101":"161","102":"161","103":"161","104":"161","105":"161"};
+
     function pageFor(t, kana) {
         const x = parseInt(t.num, 10);
         return 2 * x + (kana === 'kata' ? 16 : 15);
@@ -1032,12 +1048,13 @@
 
     let useWebp = true;
     function pageSrcFor(t, kana) {
+        if (t.part === 'part3') return 'pages3/t' + t.num + '.webp';
         return 'pages/p' + String(pageFor(t, kana)).padStart(3, '0') + (useWebp ? '.webp' : '.jpg');
     }
 
     pageImg.addEventListener('load', () => pageView.classList.remove('loading'));
     pageImg.addEventListener('error', () => {
-        if (!useWebp) {
+        if (!useWebp || tracks[currentIndex].part === 'part3') {
             pageView.classList.remove('loading');
             return;
         }
@@ -1052,11 +1069,14 @@
             b.setAttribute('aria-pressed', String(on));
         });
         const t = tracks[currentIndex];
-        if (!t || t.part !== 'part2') return;
-        pdfBadgeEl.textContent = 'Pdf' + pageFor(t, kanaType);
+        if (!t || (t.part !== 'part2' && t.part !== 'part3')) return;
+        pdfBadgeEl.textContent = 'Pdf' + (t.part === 'part3' ? PDF_PAGES_3[parseInt(t.num, 10)] : pageFor(t, kanaType));
         pageView.classList.add('loading');
+        pageView.scrollTop = 0;
         pageImg.src = pageSrcFor(t, kanaType);
-        new Image().src = pageSrcFor(t, kanaType === 'hira' ? 'kata' : 'hira');
+        if (t.part === 'part2') {
+            new Image().src = pageSrcFor(t, kanaType === 'hira' ? 'kata' : 'hira');
+        }
     }
 
     kanaButtons.forEach(b => {
@@ -1131,7 +1151,8 @@
         currentIndex = idx;
         trackPlays = 0;
         const t = tracks[idx];
-        document.body.classList.toggle('page-mode', t.part === 'part2');
+        document.body.classList.toggle('page-mode', t.part === 'part2' || t.part === 'part3');
+        document.body.classList.toggle('part3-mode', t.part === 'part3');
         applyKana();
         titleTextEl.textContent = t.title;
         partChipEl.textContent = t.partLabel.toUpperCase();
