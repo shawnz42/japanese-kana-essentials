@@ -1087,13 +1087,10 @@
     }
 
     let preloadFor = -1;
-    const preloader = new Audio();
-    preloader.preload = 'auto';
     const preloadImg = new Image();
     function preloadNext(idx) {
         const n = tracks[idx + 1];
         if (!n) return;
-        preloader.src = urlFor(n);
         preloadImg.src = pageSrcFor(n, kanaType);
     }
 
